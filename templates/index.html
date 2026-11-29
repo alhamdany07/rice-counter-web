@@ -52,6 +52,8 @@
       --glass-shadow: 0 8px 32px rgba(15,23,42,0.10), inset 0 1px 0 rgba(255,255,255,0.8);
       --accent: #059669;
       --accent-2: #14b8a6;
+      --line: rgba(15,23,42,0.08);
+      --row-hover: rgba(15,23,42,0.035);
     }
     html.dark {
       color-scheme: dark;
@@ -65,6 +67,8 @@
       --glass-shadow: 0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
       --accent: #34d399;
       --accent-2: #2dd4bf;
+      --line: rgba(255,255,255,0.07);
+      --row-hover: rgba(255,255,255,0.04);
     }
 
     html, body { overflow-anchor: none; -webkit-tap-highlight-color: transparent; }
@@ -85,7 +89,11 @@
     ::view-transition-old(root) { z-index: 1; }
     ::view-transition-new(root) { z-index: 9999; }
 
-    html.theme-fade, html.theme-fade * {
+    html.theme-fade body,
+    html.theme-fade .glass,
+    html.theme-fade .glass-soft,
+    html.theme-fade h1, html.theme-fade h2, html.theme-fade h3,
+    html.theme-fade p, html.theme-fade span {
       transition: background-color .3s ease, color .3s ease, border-color .3s ease !important;
     }
 
@@ -115,7 +123,6 @@
       transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s ease, background .45s ease;
       isolation: isolate;
     }
-    /* Pantulan cahaya tipis di tepi atas (specular) */
     .glass::before {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
       background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 35%, rgba(255,255,255,0) 70%, rgba(255,255,255,.15) 100%);
@@ -124,7 +131,6 @@
     .dark .glass::before {
       background: linear-gradient(160deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 35%, rgba(255,255,255,0) 70%, rgba(255,255,255,.04) 100%);
     }
-    /* Sorot kursor/sentuh pada kartu */
     .glass-spot::after {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       background: radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.28), transparent 60%);
@@ -143,10 +149,11 @@
 
     /* ===== Navbar kaca mengambang ===== */
     #siteNav {
-      transition: height .45s cubic-bezier(.22,1,.36,1), box-shadow .45s ease, transform .45s cubic-bezier(.22,1,.36,1);
+      transition: box-shadow .45s ease, background-color .45s ease;
+      transform: translateZ(0);
     }
-    #siteNav.is-scrolled { height: 3.5rem; }
-    @media (min-width: 640px) { #siteNav.is-scrolled { height: 3.75rem; } }
+    #siteNav.is-scrolled { box-shadow: 0 12px 36px rgba(15,23,42,.14), inset 0 1px 0 rgba(255,255,255,.8); }
+    .dark #siteNav.is-scrolled { box-shadow: 0 12px 36px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
 
     /* ===== Tombol ===== */
     .btn-press { transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background .25s ease, filter .25s ease; }
@@ -160,20 +167,71 @@
     }
     .js-ready .reveal.is-visible { opacity: 1; transform: none; }
 
-    .count-pop { display: inline-block; }
-    .count-pop.is-popping { animation: countPop .45s cubic-bezier(.22,1,.36,1); }
-    @keyframes countPop { 0%{transform:scale(.92);opacity:.4} 100%{transform:scale(1);opacity:1} }
-
     .img-reveal { transition: opacity .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
     .img-reveal.is-loading { opacity: 0; transform: scale(.98); }
     .zoomable { cursor: zoom-in; }
+
+    /* ===== Odometer / rolling numbers ===== */
+    .odo {
+      display: inline-flex; align-items: center; line-height: 1;
+      font-variant-numeric: tabular-nums; vertical-align: bottom;
+    }
+    .odo-col {
+      position: relative; display: inline-block; height: 1em; width: .62em; overflow: hidden;
+    }
+    .odo-strip {
+      display: flex; flex-direction: column; align-items: center;
+      will-change: transform;
+      transition-property: transform;
+      transition-timing-function: cubic-bezier(.16,1,.3,1);
+    }
+    .odo-strip > span {
+      display: block; height: 1em; line-height: 1; width: 100%; text-align: center;
+    }
+    .odo-sep {
+      display: inline-block; width: .32em; text-align: center; line-height: 1;
+    }
+
+    /* ===== Tabel riwayat (tanpa efek kaca bertumpuk) ===== */
+    .hist-wrap {
+      background: var(--glass-fill);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .hist-table {
+      width: 100%; min-width: 580px; border-collapse: separate; border-spacing: 0;
+      font-size: .8125rem;
+    }
+    .hist-table thead th {
+      padding: .9rem 1.1rem; text-align: left; white-space: nowrap;
+      font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--muted); border-bottom: 1px solid var(--line);
+    }
+    .hist-table thead th.is-accent { color: var(--accent); }
+    .hist-table tbody td {
+      padding: .85rem 1.1rem; color: var(--text); border-bottom: 1px solid var(--line);
+      transition: background-color .25s ease;
+    }
+    .hist-table tbody tr:last-child td { border-bottom: none; }
+    .hist-table tbody tr:hover td { background: var(--row-hover); }
+    .hist-table .td-muted { color: var(--muted); }
+    .hist-table .td-file {
+      font-weight: 500; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hist-pill {
+      display: inline-flex; align-items: center; padding: .2rem .65rem; border-radius: 9999px;
+      background: rgba(16,185,129,.14); color: var(--accent); font-weight: 700; white-space: nowrap;
+    }
+    .dark .hist-pill { background: rgba(52,211,153,.14); }
 
     /* ===== Splash screen ===== */
     #splash {
       position: fixed; inset: 0; z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem;
       background: var(--bg);
-      transition: opacity .7s cubic-bezier(.22,1,.36,1), visibility .7s;
+      transition: opacity .9s cubic-bezier(.22,1,.36,1), visibility .9s;
     }
     #splash.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
     #splash .splash-logo {
@@ -287,9 +345,49 @@
     /* ===== Compare slider ===== */
     #compareBeforeWrap { clip-path: inset(0 50% 0 0); }
 
+    /* ===== Bottom sheet aksi cepat ===== */
+    #actionSheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      padding: 0 .75rem calc(.6rem + env(safe-area-inset-bottom, 0px));
+      transform: translate3d(0, 120%, 0);
+      opacity: 0; pointer-events: none;
+      transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .35s ease;
+      will-change: transform, opacity;
+    }
+    #actionSheet.is-open { transform: translate3d(0, 0, 0); opacity: 1; pointer-events: auto; }
+    #actionSheet .sheet-card {
+      max-width: 360px; margin: 0 auto;
+      padding: .4rem .4rem .4rem .5rem; border-radius: 1.1rem;
+      display: flex; align-items: center; gap: .45rem;
+    }
+    #actionSheet .sheet-thumb { width: 2.25rem; height: 2.25rem; border-radius: .7rem; }
+    #actionSheet .sheet-label { font-size: 10px; font-weight: 500; color: var(--muted); line-height: 1.2; }
+    #actionSheet .sheet-name { font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    #actionSheet .sheet-btn {
+      min-height: 34px; padding: 0 .85rem; border-radius: 9999px; font-size: 11px; font-weight: 600;
+      color: #fff; white-space: nowrap;
+      background: linear-gradient(90deg, #059669, #0d9488);
+      box-shadow: 0 6px 16px -6px rgba(5,150,105,.55); ring: 1px;
+    }
+    #actionSheet .sheet-close {
+      width: 1.9rem; height: 1.9rem; border-radius: 9999px; font-size: 1rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center; color: var(--muted);
+    }
+    @media (min-width: 640px) {
+      #actionSheet { bottom: 1.5rem; padding: 0; }
+      #actionSheet .sheet-card { max-width: 420px; padding: .5rem .5rem .5rem .65rem; gap: .6rem; border-radius: 1.5rem; }
+      #actionSheet .sheet-thumb { width: 2.75rem; height: 2.75rem; border-radius: .85rem; }
+      #actionSheet .sheet-label { font-size: 11px; }
+      #actionSheet .sheet-name { font-size: .875rem; }
+      #actionSheet .sheet-btn { min-height: 40px; padding: 0 1.15rem; font-size: .8125rem; }
+      #actionSheet .sheet-close { width: 2.4rem; height: 2.4rem; font-size: 1.15rem; }
+    }
+    body.sheet-open #btnScrollTop { bottom: 5.5rem; }
+    body.sheet-open main { padding-bottom: 7rem; }
+
     /* ===== HP: lebih ringan ===== */
     @media (max-width: 639px) {
-      .ambient-orb { filter: blur(56px); }
+      .ambient-orb { filter: blur(48px); animation: none !important; }
       .glass { -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
       .glass-soft { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
       #loadingOverlay { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -537,7 +635,7 @@
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white bg-emerald-600/90">UTAMA</span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <p id="resAdaptif" class="count-pop text-4xl font-extrabold tabular-nums" style="color:var(--text)">0</p>
+            <p id="resAdaptif" class="text-4xl font-extrabold" style="color:var(--text)">0</p>
             <span class="text-sm font-medium" style="color:var(--muted)">butir</span>
           </div>
           <div id="resDetail" class="mt-3.5 flex flex-wrap gap-1.5 text-[11px]"></div>
@@ -549,7 +647,7 @@
             <span id="deltaKontur" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold glass-soft tabular-nums" style="color:var(--muted)">0</span>
           </div>
           <div class="mt-3 flex items-baseline gap-1.5">
-            <p id="resKontur" class="count-pop text-2xl sm:text-3xl font-bold tabular-nums" style="color:var(--text)">0</p>
+            <p id="resKontur" class="text-2xl sm:text-3xl font-bold" style="color:var(--text)">0</p>
             <span class="text-xs sm:text-sm font-medium" style="color:var(--muted)">butir</span>
           </div>
           <p class="text-[11px] sm:text-xs mt-3 leading-snug" style="color:var(--muted)">Under-count jika butir menempel.</p>
@@ -561,7 +659,7 @@
             <span id="deltaWatershed" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold glass-soft tabular-nums" style="color:var(--muted)">0</span>
           </div>
           <div class="mt-3 flex items-baseline gap-1.5">
-            <p id="resWatershed" class="count-pop text-2xl sm:text-3xl font-bold tabular-nums" style="color:var(--text)">0</p>
+            <p id="resWatershed" class="text-2xl sm:text-3xl font-bold" style="color:var(--text)">0</p>
             <span class="text-xs sm:text-sm font-medium" style="color:var(--muted)">butir</span>
           </div>
           <p class="text-[11px] sm:text-xs mt-3 leading-snug" style="color:var(--muted)">Distance transform + puncak lokal.</p>
@@ -573,7 +671,7 @@
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold glass-soft" style="color:var(--muted)">ACUAN</span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <p id="resMedian" class="count-pop text-2xl sm:text-3xl font-bold tabular-nums" style="color:var(--text)">0</p>
+            <p id="resMedian" class="text-2xl sm:text-3xl font-bold" style="color:var(--text)">0</p>
             <span class="text-sm font-medium" style="color:var(--muted)">px&sup2;</span>
           </div>
           <p class="text-xs mt-3 leading-snug" style="color:var(--muted)">Luas acuan 1 butir untuk estimasi klaster.</p>
@@ -665,22 +763,22 @@
           <h2 class="text-base font-bold" style="color:var(--text)">Riwayat Pengujian Sesi</h2>
           <p class="text-xs" style="color:var(--muted)">Daftar sampel yang telah dianalisis pada sesi ini (geser ke samping di HP).</p>
         </div>
-        <button id="btnClearHistory" type="button" class="btn-press text-xs font-medium glass-soft hover:text-rose-600 dark:hover:text-rose-400 px-3.5 py-1.5 rounded-full" style="color:var(--muted)">Bersihkan</button>
+        <button id="btnClearHistory" type="button" class="btn-press text-xs font-medium glass-soft px-3.5 py-1.5 rounded-full" style="color:var(--muted)">Bersihkan</button>
       </div>
-      <div class="overflow-x-auto rounded-2xl glass-soft p-3">
-        <table class="w-full min-w-[560px] text-left border-collapse text-xs sm:text-sm">
+      <div class="hist-wrap">
+        <table class="hist-table">
           <thead>
-            <tr class="border-b text-[11px] uppercase tracking-wider" style="border-color:var(--glass-border); color:var(--muted)">
-              <th class="py-3 px-3 font-semibold">#</th>
-              <th class="py-3 px-3 font-semibold">Nama File</th>
-              <th class="py-3 px-3 font-semibold">Parameter</th>
-              <th class="py-3 px-3 font-semibold" style="color:var(--accent)">Adaptif</th>
-              <th class="py-3 px-3 font-semibold">Kontur</th>
-              <th class="py-3 px-3 font-semibold">Watershed</th>
-              <th class="py-3 px-3 font-semibold">Median</th>
+            <tr>
+              <th>#</th>
+              <th>Nama File</th>
+              <th>Parameter</th>
+              <th class="is-accent">Adaptif</th>
+              <th>Kontur</th>
+              <th>Watershed</th>
+              <th>Median</th>
             </tr>
           </thead>
-          <tbody id="historyBody" class="tabular-nums" style="color:var(--text)"></tbody>
+          <tbody id="historyBody"></tbody>
         </table>
       </div>
     </section>
@@ -695,6 +793,21 @@
     class="btn-press glass fixed bottom-5 right-5 z-30 opacity-0 pointer-events-none translate-y-3 min-w-[46px] min-h-[46px] p-2.5 rounded-full flex items-center justify-center transition-all duration-300" style="color:var(--text)">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
   </button>
+
+  <!-- Bottom sheet aksi cepat -->
+  <div id="actionSheet" role="region" aria-label="Aksi cepat" aria-hidden="true">
+    <div class="sheet-card glass">
+      <img id="sheetThumb" alt="" class="sheet-thumb object-cover bg-slate-950 shrink-0 ring-1 ring-white/10" />
+      <div class="min-w-0 flex-1">
+        <p class="sheet-label">Citra siap diproses</p>
+        <p id="sheetFileName" class="sheet-name truncate">-</p>
+      </div>
+      <button id="btnSheetProses" type="button" class="btn-press sheet-btn shrink-0 ring-1 ring-white/25">
+        Hitung Butiran
+      </button>
+      <button id="btnSheetClose" type="button" aria-label="Tutup" class="btn-press sheet-close shrink-0">&times;</button>
+    </div>
+  </div>
 
   <!-- Lightbox -->
   <div id="lightboxModal" class="lb-root" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
@@ -787,11 +900,12 @@
     const btnLbReset = $("btnLbReset");
     const lbZoomLabel = $("lbZoomLabel");
 
+    const actionSheet = $("actionSheet");
+
     /* ================= STATE ================= */
     let selectedFile = null;
     let lastResult = null;
     let sessionHistory = [];
-    let isThemeTransitioning = false;
     let loadingTimer = null;
 
     const DARK_BG = "#1B1E25";
@@ -831,38 +945,85 @@
       return (bytes / (1024 * 1024)).toFixed(2) + " MB";
     }
 
-    function animateNumber(el, target, isFloat = false) {
-      const duration = reduceMotion() ? 0 : 700;
-      const start = performance.now();
-      el.classList.remove("is-popping");
-      void el.offsetWidth;
-      el.classList.add("is-popping");
-      const step = (now) => {
-        const p = duration === 0 ? 1 : Math.min((now - start) / duration, 1);
-        const v = target * (1 - Math.pow(1 - p, 4));
-        el.textContent = isFloat ? v.toFixed(1) : Math.round(v).toString();
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
-
     function setMetaThemeColor(isDark) {
       const m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute("content", isDark ? DARK_BG : LIGHT_BG);
     }
 
+    /* ================= ODOMETER (ANGKA BERPUTAR) ================= */
+    /*
+      Setiap digit dibuat sebagai kolom vertikal berisi 0-9 (diulang 3x).
+      Saat dianimasikan, kolom bergeser ke digit tujuan sehingga terlihat
+      seperti slot machine / odometer. Digit di kanan berhenti lebih dulu.
+    */
+    function odometerRoll(el, value, decimals = 0) {
+      const num = Number(value) || 0;
+      const str = decimals > 0
+        ? num.toFixed(decimals).replace(".", ",")
+        : String(Math.round(num));
+
+      el.setAttribute("aria-label", str);
+      el.textContent = "";
+      el.classList.add("odo");
+
+      const cols = [];
+      for (const ch of str) {
+        if (ch >= "0" && ch <= "9") {
+          const col = document.createElement("span");
+          col.className = "odo-col";
+          const strip = document.createElement("span");
+          strip.className = "odo-strip";
+          for (let r = 0; r < 3; r++) {
+            for (let d = 0; d <= 9; d++) {
+              const s = document.createElement("span");
+              s.textContent = d;
+              strip.appendChild(s);
+            }
+          }
+          col.appendChild(strip);
+          el.appendChild(col);
+          cols.push({ strip, digit: Number(ch) });
+        } else {
+          const sep = document.createElement("span");
+          sep.className = "odo-sep";
+          sep.textContent = ch;
+          el.appendChild(sep);
+        }
+      }
+
+      const reduce = reduceMotion();
+      const total = cols.length;
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        cols.forEach(({ strip, digit }, i) => {
+          const fromRight = total - 1 - i;
+          const duration = reduce ? 0 : 1400 + fromRight * 60;
+          const delay = reduce ? 0 : fromRight * 110;
+          strip.style.transitionDuration = `${duration}ms`;
+          strip.style.transitionDelay = `${delay}ms`;
+          strip.style.transform = `translate3d(0, -${20 + digit}em, 0)`;
+        });
+      }));
+    }
+
     /* ================= SPLASH ================= */
+    const SPLASH_MIN_MS = reduceMotion() ? 0 : 2600;
+    const splashStart = performance.now();
+    let splashScheduled = false;
     function hideSplash() {
       if (!splash) return;
       splash.classList.add("is-done");
-      setTimeout(() => splash.remove(), 800);
+      setTimeout(() => splash.remove(), 1000);
     }
-    window.addEventListener("load", () => {
-      const minShow = reduceMotion() ? 0 : 1100;
-      const elapsed = performance.now();
-      setTimeout(hideSplash, Math.max(0, minShow - elapsed));
-    });
-    setTimeout(hideSplash, 3000); // jaga-jaga jika load tertunda
+    function scheduleSplashHide() {
+      if (splashScheduled) return;
+      splashScheduled = true;
+      const wait = Math.max(0, SPLASH_MIN_MS - (performance.now() - splashStart));
+      setTimeout(hideSplash, wait);
+    }
+    if (document.readyState === "complete") scheduleSplashHide();
+    else window.addEventListener("load", scheduleSplashHide);
+    setTimeout(scheduleSplashHide, 5000);
 
     /* ================= TEMA ================= */
     (function initTheme() {
@@ -875,8 +1036,8 @@
       setMetaThemeColor(isDark);
     })();
 
-    btnTheme.addEventListener("click", async () => {
-      if (isThemeTransitioning) return;
+    let themeFadeTimer = null;
+    btnTheme.addEventListener("click", () => {
       btnTheme.blur();
 
       const willBeDark = !htmlEl.classList.contains("dark");
@@ -889,22 +1050,10 @@
 
       const icon = willBeDark ? $("iconSun") : $("iconMoon");
 
-      if (reduceMotion() || typeof document.startViewTransition !== "function") {
-        htmlEl.classList.add("theme-fade");
-        applyThemeState();
-        setTimeout(() => htmlEl.classList.remove("theme-fade"), 350);
-        return;
-      }
-
-      isThemeTransitioning = true;
-      try {
-        const vt = document.startViewTransition(applyThemeState);
-        await vt.finished;
-      } catch (e) {
-        applyThemeState();
-      } finally {
-        isThemeTransitioning = false;
-      }
+      htmlEl.classList.add("theme-fade");
+      applyThemeState();
+      clearTimeout(themeFadeTimer);
+      themeFadeTimer = setTimeout(() => htmlEl.classList.remove("theme-fade"), 320);
 
       if (icon && icon.animate) {
         icon.animate(
@@ -981,12 +1130,23 @@
       btnScrollTop.classList.toggle("opacity-100", show);
       btnScrollTop.classList.toggle("translate-y-0", show);
     }
-    window.addEventListener("scroll", updateNavOnScroll, { passive: true });
+    let navTicking = false;
+    window.addEventListener("scroll", () => {
+      if (navTicking) return;
+      navTicking = true;
+      requestAnimationFrame(() => { updateNavOnScroll(); navTicking = false; });
+    }, { passive: true });
     updateNavOnScroll();
 
     btnScrollTop.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
     });
+
+    function scrollToResults() {
+      const navBottom = siteNav.getBoundingClientRect().bottom;
+      const top = hasilMetrics.getBoundingClientRect().top + window.scrollY - navBottom - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion() ? "auto" : "smooth" });
+    }
 
     /* ================= REVEAL ================= */
     const revealObserver = new IntersectionObserver((entries) => {
@@ -1024,6 +1184,26 @@
       card.addEventListener("pointercancel", clear);
     });
 
+    /* ================= BOTTOM SHEET ================= */
+    function showSheet() {
+      actionSheet.classList.add("is-open");
+      actionSheet.setAttribute("aria-hidden", "false");
+      document.body.classList.add("sheet-open");
+    }
+
+    function hideSheet() {
+      actionSheet.classList.remove("is-open");
+      actionSheet.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("sheet-open");
+    }
+
+    $("btnSheetClose").addEventListener("click", hideSheet);
+
+    $("btnSheetProses").addEventListener("click", () => {
+      hideSheet();
+      btnProses.click();
+    });
+
     /* ================= UPLOAD ================= */
     function handleFileSelect(file) {
       if (!file) return;
@@ -1038,6 +1218,9 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         localPreviewImg.src = e.target.result;
+        $("sheetThumb").src = e.target.result;
+        $("sheetFileName").textContent = file.name;
+
         const probe = new Image();
         probe.onload = () => { fileDimsEl.textContent = `${probe.width} × ${probe.height} px`; };
         probe.src = e.target.result;
@@ -1045,6 +1228,7 @@
         dropzoneEmpty.classList.add("hidden");
         dropzonePreview.classList.remove("hidden");
         btnResetFile.classList.remove("hidden");
+        showSheet();
       };
       reader.readAsDataURL(file);
     }
@@ -1069,6 +1253,7 @@
 
     btnResetFile.addEventListener("click", (e) => {
       e.stopPropagation();
+      hideSheet();
       selectedFile = null;
       fileInput.value = "";
       localPreviewImg.src = "";
@@ -1111,6 +1296,7 @@
       }
       if (btnProses.disabled) return;
 
+      hideSheet();
       btnProses.disabled = true;
       btnIcon.classList.add("hidden");
       btnSpinner.classList.remove("hidden");
@@ -1158,10 +1344,16 @@
         observeReveals(hasilMetrics);
         observeReveals(hasilVisual);
 
-        animateNumber($("resAdaptif"), Number(data.jumlah_adaptif || 0));
-        animateNumber($("resKontur"), Number(data.jumlah_kontur || 0));
-        animateNumber($("resWatershed"), Number(data.jumlah_watershed || 0));
-        animateNumber($("resMedian"), Number(data.median_area || 0), true);
+        /* Scroll langsung ke card hasil, lalu angka berputar */
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          scrollToResults();
+          setTimeout(() => {
+            odometerRoll($("resAdaptif"), data.jumlah_adaptif || 0);
+            odometerRoll($("resKontur"), data.jumlah_kontur || 0);
+            odometerRoll($("resWatershed"), data.jumlah_watershed || 0);
+            odometerRoll($("resMedian"), data.median_area || 0, 1);
+          }, reduceMotion() ? 0 : 350);
+        }));
 
         $("procTimeBadge").textContent = `Waktu proses: ${elapsedMs} ms`;
 
@@ -1180,10 +1372,6 @@
         renderHistoryTable();
 
         showToast(`Segmentasi selesai — terdeteksi ${data.jumlah_adaptif} butir beras.`, "success");
-
-        setTimeout(() => {
-          hasilMetrics.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-        }, 150);
       } catch (err) {
         console.error(err);
         await hideLoading();
@@ -1223,14 +1411,14 @@
       }
       historySection.classList.remove("hidden");
       historyBody.innerHTML = sessionHistory.map((item, idx) => `
-        <tr class="transition-colors duration-300 hover:bg-white/10">
-          <td class="py-3 px-3" style="color:var(--muted)">${sessionHistory.length - idx}</td>
-          <td class="py-3 px-3 font-medium max-w-[180px] truncate" title="${esc(item.filename)}">${esc(item.filename)}</td>
-          <td class="py-3 px-3" style="color:var(--muted)">Blur ${esc(item.blur)} / Min ${esc(item.min_area)}px</td>
-          <td class="py-3 px-3 font-bold" style="color:var(--accent)">${esc(item.jumlah_adaptif)} butir</td>
-          <td class="py-3 px-3">${esc(item.jumlah_kontur)}</td>
-          <td class="py-3 px-3">${esc(item.jumlah_watershed)}</td>
-          <td class="py-3 px-3">${esc(item.median_area)} px&sup2;</td>
+        <tr>
+          <td class="td-muted">${sessionHistory.length - idx}</td>
+          <td class="td-file" title="${esc(item.filename)}">${esc(item.filename)}</td>
+          <td class="td-muted">Blur ${esc(item.blur)} / Min ${esc(item.min_area)} px</td>
+          <td><span class="hist-pill">${esc(item.jumlah_adaptif)} butir</span></td>
+          <td>${esc(item.jumlah_kontur)}</td>
+          <td>${esc(item.jumlah_watershed)}</td>
+          <td>${esc(item.median_area)} px&sup2;</td>
         </tr>`).join("");
     }
 
@@ -1455,5 +1643,6 @@
       } else if (e.key === "0") lbResetZoom(true);
     });
   </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"dc035d1dafe443d792cebe7e471273f7","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
