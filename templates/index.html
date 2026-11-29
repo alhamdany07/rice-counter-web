@@ -6,6 +6,17 @@
   <meta name="theme-color" content="#E8ECEF" />
   <title>RiceVision — Sistem Penghitung Butiran Beras</title>
 
+  <!-- SEO & preview saat link dibagikan (WhatsApp, Telegram, dll) -->
+  <meta name="description" content="Hitung jumlah butiran beras otomatis dari foto dengan metode Adaptif, Kontur, dan Watershed." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RiceVision — Penghitung Butiran Beras" />
+  <meta property="og:description" content="Hitung jumlah butiran beras otomatis dari foto dengan metode Adaptif, Kontur, dan Watershed." />
+  <meta property="og:image" content="https://GANTI-DOMAIN-KAMU/static/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://GANTI-DOMAIN-KAMU/" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 24v-4a4 4 0 0 1 4-4h4m16 0h4a4 4 0 0 1 4 4v4m0 16v4a4 4 0 0 1-4 4h-4M24 48h-4a4 4 0 0 1-4-4v-4' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' opacity='0.85'/%3E%3Cellipse cx='32' cy='32' rx='11' ry='5.5' transform='rotate(-38 32 32)' fill='%23ffffff'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -192,7 +203,7 @@
       display: inline-block; width: .32em; text-align: center; line-height: 1;
     }
 
-    /* ===== Tabel riwayat (tanpa efek kaca bertumpuk) ===== */
+    /* ===== Tabel riwayat ===== */
     .hist-wrap {
       background: var(--glass-fill);
       border: 1px solid var(--glass-border);
@@ -345,45 +356,51 @@
     /* ===== Compare slider ===== */
     #compareBeforeWrap { clip-path: inset(0 50% 0 0); }
 
-    /* ===== Bottom sheet aksi cepat ===== */
+    /* ===== Bottom sheet aksi cepat (glass gelap, menonjol) ===== */
     #actionSheet {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      padding: 0 .75rem calc(.6rem + env(safe-area-inset-bottom, 0px));
+      padding: 0 .75rem calc(.75rem + env(safe-area-inset-bottom, 0px));
       transform: translate3d(0, 120%, 0);
       opacity: 0; pointer-events: none;
       transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .35s ease;
       will-change: transform, opacity;
     }
     #actionSheet.is-open { transform: translate3d(0, 0, 0); opacity: 1; pointer-events: auto; }
+
     #actionSheet .sheet-card {
-      max-width: 360px; margin: 0 auto;
-      padding: .4rem .4rem .4rem .5rem; border-radius: 1.1rem;
-      display: flex; align-items: center; gap: .45rem;
+      max-width: 640px; margin: 0 auto;
+      padding: .7rem .7rem .7rem .85rem;
+      border-radius: 1.5rem;
+      display: flex; align-items: center; gap: .65rem;
+      background: linear-gradient(135deg, rgba(15,23,42,.88) 0%, rgba(30,41,59,.80) 100%);
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 18px 50px -12px rgba(2,6,23,.6), inset 0 1px 0 rgba(255,255,255,.14);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(170%);
     }
-    #actionSheet .sheet-thumb { width: 2.25rem; height: 2.25rem; border-radius: .7rem; }
-    #actionSheet .sheet-label { font-size: 10px; font-weight: 500; color: var(--muted); line-height: 1.2; }
-    #actionSheet .sheet-name { font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    #actionSheet .sheet-thumb { width: 2.75rem; height: 2.75rem; border-radius: .85rem; }
+    #actionSheet .sheet-label { font-size: 11px; font-weight: 500; color: rgba(203,213,225,.75); line-height: 1.2; }
+    #actionSheet .sheet-name { font-size: .8125rem; font-weight: 600; color: #ffffff; line-height: 1.3; }
     #actionSheet .sheet-btn {
-      min-height: 34px; padding: 0 .85rem; border-radius: 9999px; font-size: 11px; font-weight: 600;
-      color: #fff; white-space: nowrap;
+      min-height: 44px; padding: 0 1.2rem; border-radius: 9999px;
+      font-size: .8125rem; font-weight: 600; color: #fff; white-space: nowrap;
       background: linear-gradient(90deg, #059669, #0d9488);
-      box-shadow: 0 6px 16px -6px rgba(5,150,105,.55); ring: 1px;
+      box-shadow: 0 8px 20px -6px rgba(5,150,105,.6);
     }
     #actionSheet .sheet-close {
-      width: 1.9rem; height: 1.9rem; border-radius: 9999px; font-size: 1rem; line-height: 1;
-      display: flex; align-items: center; justify-content: center; color: var(--muted);
+      width: 2.5rem; height: 2.5rem; border-radius: 9999px; font-size: 1.15rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(226,232,240,.85);
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
     }
     @media (min-width: 640px) {
       #actionSheet { bottom: 1.5rem; padding: 0; }
-      #actionSheet .sheet-card { max-width: 420px; padding: .5rem .5rem .5rem .65rem; gap: .6rem; border-radius: 1.5rem; }
-      #actionSheet .sheet-thumb { width: 2.75rem; height: 2.75rem; border-radius: .85rem; }
-      #actionSheet .sheet-label { font-size: 11px; }
-      #actionSheet .sheet-name { font-size: .875rem; }
-      #actionSheet .sheet-btn { min-height: 40px; padding: 0 1.15rem; font-size: .8125rem; }
-      #actionSheet .sheet-close { width: 2.4rem; height: 2.4rem; font-size: 1.15rem; }
+      #actionSheet .sheet-card { max-width: 520px; padding: .75rem .75rem .75rem 1rem; gap: .75rem; }
+      #actionSheet .sheet-name { font-size: .9375rem; }
+      #actionSheet .sheet-btn { min-height: 46px; padding: 0 1.4rem; font-size: .875rem; }
     }
-    body.sheet-open #btnScrollTop { bottom: 5.5rem; }
-    body.sheet-open main { padding-bottom: 7rem; }
+    body.sheet-open #btnScrollTop { bottom: 6rem; }
+    body.sheet-open main { padding-bottom: 8rem; }
 
     /* ===== HP: lebih ringan ===== */
     @media (max-width: 639px) {
@@ -500,18 +517,22 @@
         </p>
       </div>
 
-      <div id="actionToolbar" class="hidden grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto">
-        <button id="btnCopySummary" type="button" class="btn-press glass min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium" style="color:var(--text)">
+      <div id="actionToolbar" class="hidden grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto">
+        <button id="btnCopySummary" type="button" class="btn-press glass min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium" style="color:var(--text)">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
           <span class="truncate">Salin</span>
         </button>
-        <button id="btnDownloadImg" type="button" class="btn-press glass min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium" style="color:var(--text)">
+        <button id="btnDownloadImg" type="button" class="btn-press glass min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium" style="color:var(--text)">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
           <span class="truncate">PNG</span>
         </button>
-        <button id="btnExportCsv" type="button" class="btn-press glass min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold" style="color:var(--accent)">
+        <button id="btnExportCsv" type="button" class="btn-press glass min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold" style="color:var(--accent)">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           <span class="truncate">CSV</span>
+        </button>
+        <button id="btnShare" type="button" class="btn-press glass min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold" style="color:var(--accent)">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" /></svg>
+          <span class="truncate">Bagikan</span>
         </button>
       </div>
     </section>
@@ -796,7 +817,7 @@
 
   <!-- Bottom sheet aksi cepat -->
   <div id="actionSheet" role="region" aria-label="Aksi cepat" aria-hidden="true">
-    <div class="sheet-card glass">
+    <div class="sheet-card">
       <img id="sheetThumb" alt="" class="sheet-thumb object-cover bg-slate-950 shrink-0 ring-1 ring-white/10" />
       <div class="min-w-0 flex-1">
         <p class="sheet-label">Citra siap diproses</p>
@@ -872,6 +893,7 @@
     const btnCopySummary = $("btnCopySummary");
     const btnDownloadImg = $("btnDownloadImg");
     const btnExportCsv = $("btnExportCsv");
+    const btnShare = $("btnShare");
 
     const hasilMetrics = $("hasilMetrics");
     const hasilVisual = $("hasilVisual");
@@ -951,11 +973,6 @@
     }
 
     /* ================= ODOMETER (ANGKA BERPUTAR) ================= */
-    /*
-      Setiap digit dibuat sebagai kolom vertikal berisi 0-9 (diulang 3x).
-      Saat dianimasikan, kolom bergeser ke digit tujuan sehingga terlihat
-      seperti slot machine / odometer. Digit di kanan berhenti lebih dulu.
-    */
     function odometerRoll(el, value, decimals = 0) {
       const num = Number(value) || 0;
       const str = decimals > 0
@@ -1344,7 +1361,6 @@
         observeReveals(hasilMetrics);
         observeReveals(hasilVisual);
 
-        /* Scroll langsung ke card hasil, lalu angka berputar */
         requestAnimationFrame(() => requestAnimationFrame(() => {
           scrollToResults();
           setTimeout(() => {
@@ -1483,6 +1499,29 @@
       a.remove();
       URL.revokeObjectURL(url);
       showToast("Laporan CSV berhasil diunduh.", "success");
+    });
+
+    /* ================= BAGIKAN ================= */
+    btnShare.addEventListener("click", async () => {
+      const shareData = {
+        title: "RiceVision — Penghitung Butiran Beras",
+        text: "Coba hitung butiran beras otomatis di RiceVision",
+        url: location.href,
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch (e) { /* user membatalkan share */ }
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(location.href);
+        showToast("Link aplikasi disalin. Tempel di WhatsApp untuk membagikan.", "success");
+      } catch (e) {
+        showToast("Gagal menyalin link.", "error");
+      }
     });
 
     /* ================= LIGHTBOX ================= */
@@ -1643,6 +1682,5 @@
       } else if (e.key === "0") lbResetZoom(true);
     });
   </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"dc035d1dafe443d792cebe7e471273f7","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
